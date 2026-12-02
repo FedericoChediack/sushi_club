@@ -29,9 +29,13 @@ window.SushiClub = window.SushiClub || {};
       .map(p => {
         const cantidad = e.carrito[p.id];
         const unitario = precioFinal(p, e.sesionIniciada);
-        return { ...p, cantidad, unitario, subtotal: unitario * cantidad };
+        const unitarioAnterior = p.anterior && p.anterior > unitario ? p.anterior : null;
+        const subtotal = unitario * cantidad;
+        const subtotalAnterior = unitarioAnterior ? unitarioAnterior * cantidad : null;
+        return { ...p, cantidad, unitario, unitarioAnterior, subtotal, subtotalAnterior, descuento: subtotalAnterior ? subtotalAnterior - subtotal : 0 };
       });
     const subtotal = items.reduce((a, i) => a + i.subtotal, 0);
+    const descuento = items.reduce((a, i) => a + i.descuento, 0);
     const cantidad = items.reduce((a, i) => a + i.cantidad, 0);
     const hayComida = items.length > 0;
     const envio = e.modo === 'delivery' && hayComida ? COSTO_DELIVERY : 0;
@@ -46,7 +50,7 @@ window.SushiClub = window.SushiClub || {};
     const hayEvento = eventos.length > 0;
     const sena = eventos.reduce((a, ev) => a + ev.sena, 0);
     return {
-      items, subtotal, cantidad, envio, hayComida,
+      items, subtotal, descuento, cantidad, envio, hayComida,
       eventos, hayEvento, sena,
       total: subtotal + envio + sena,
       vacio: !hayComida && !hayEvento,

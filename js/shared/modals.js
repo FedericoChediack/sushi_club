@@ -1,10 +1,10 @@
 window.SushiClub = window.SushiClub || {};
 
 (() => {
-  // Modal de sede (paso 1) y modal de servicio (paso 2).
+  // Modal de sede (único).
   const { almacen } = SushiClub.estado;
   const { SEDES } = SushiClub.datos;
-  const { escapar, delegar, pagina, $, $$ } = SushiClub.utilidades;
+  const { escapar, delegar, $, $$ } = SushiClub.utilidades;
   // layout.js se carga después que este archivo: aviso se busca recién al usarlo.
   const aviso = mensaje => SushiClub.layout.aviso(mensaje);
 
@@ -36,7 +36,7 @@ window.SushiClub = window.SushiClub || {};
     const e = almacen.obtener();
     return `<div class="modal" role="dialog" aria-modal="true" aria-labelledby="modal-titulo">
       <div class="modal__cabecera banda banda--filete">
-        <div class="modal__superior"><span class="antetitulo">PASO 1 DE 2</span><button type="button" class="modal__cerrar" data-accion="cerrar-modal" aria-label="Cerrar">✕</button></div>
+        <div class="modal__superior"><button type="button" class="modal__cerrar" data-accion="cerrar-modal" aria-label="Cerrar">✕</button></div>
         <h2 class="modal__titulo" id="modal-titulo">¿Dónde estás?</h2>
         <p class="modal__bajada">Elegí tu sede para ver la carta, precios y horarios de ese local.</p>
       </div>
@@ -47,33 +47,7 @@ window.SushiClub = window.SushiClub || {};
       <div class="lista-sedes" id="lista-sedes">${listaSedes()}</div>
       <div class="modal__pie">
         <span class="modal__seleccion">Seleccionada: <b>${escapar(e.sede)}</b></span>
-        <button type="button" class="boton" data-accion="continuar-sede">Continuar →</button>
-      </div>
-    </div>`;
-  }
-
-  function modalServicio() {
-    const e = almacen.obtener();
-    const servicios = [
-      { titulo: 'Pedí online', descripcion: `Delivery en 45–60 min o retiro en ${escapar(e.sede)} en 25 min.`, enlace: pagina('carta'), destacado: true },
-      { titulo: 'Eventos', descripcion: 'Cenas de gala, jazz, omakase y catas.', enlace: pagina('eventos') },
-      { titulo: 'Regalar sushi', descripcion: 'SushiGift con tarjeta personalizada.', enlace: pagina('gift') },
-      { titulo: 'Catering', descripcion: 'Para eventos de 20 a 500 personas.', enlace: pagina('catering') },
-    ];
-    return `<div class="modal modal--ancho" role="dialog" aria-modal="true" aria-labelledby="modal-titulo">
-      <div class="modal__cabecera banda">
-        <div class="modal__superior"><span class="antetitulo antetitulo--suave">PASO 2 DE 2 · ${escapar(e.sede.toUpperCase())}</span><button type="button" class="modal__cerrar" data-accion="cerrar-modal" aria-label="Cerrar">✕</button></div>
-        <h2 class="modal__titulo" id="modal-titulo">¿Qué querés hacer hoy?</h2>
-        <p class="modal__bajada modal__bajada--suave">Elegí el momento. Nosotros nos ocupamos del resto.</p>
-      </div>
-      <div class="servicios">
-        ${servicios.map(s => `<a class="servicio ${s.destacado ? 'servicio--destacado' : ''}" href="${s.enlace}" data-accion="bienvenida">
-          <span class="servicio__titulo">${s.titulo} →</span><span class="servicio__descripcion">${s.descripcion}</span>
-        </a>`).join('')}
-      </div>
-      <div class="modal__enlaces">
-        <button type="button" data-accion="volver-sede">← Cambiar sede</button>
-        <button type="button" class="esta-apagado" data-accion="cerrar-modal">Solo quiero mirar</button>
+        <button type="button" class="boton" data-accion="confirmar-sede">Confirmar →</button>
       </div>
     </div>`;
   }
@@ -81,9 +55,8 @@ window.SushiClub = window.SushiClub || {};
   function dibujar() {
     const zona = $('#zona-modal');
     if (!modalActual) { zona.innerHTML = ''; return; }
-    zona.innerHTML = `<div class="fondo-modal" data-accion="cerrar-modal"></div>${modalActual === 'sede' ? modalSede() : modalServicio()}`;
-    const primero = modalActual === 'sede' ? $('#busqueda-sede') : $('.servicio', zona);
-    primero?.focus({ preventScroll: true });
+    zona.innerHTML = `<div class="fondo-modal" data-accion="cerrar-modal"></div>${modalSede()}`;
+    $('#busqueda-sede')?.focus({ preventScroll: true });
   }
 
   function abrirModal(nombre) {
@@ -116,9 +89,7 @@ window.SushiClub = window.SushiClub || {};
         dibujar();
         aviso('Encontramos la sede más cercana: Palermo Soho');
       },
-      'continuar-sede': () => abrirModal('servicio'),
-      'volver-sede': () => abrirModal('sede'),
-      bienvenida: () => almacen.actualizar({ bienvenida: true }, { silencioso: true }),
+      'confirmar-sede': () => cerrarModal(),
     });
     zona.addEventListener('input', ev => {
       if (ev.target.id !== 'busqueda-sede') return;

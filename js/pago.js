@@ -108,7 +108,7 @@
 
   function panel(e, r) {
     return `<h2 class="panel__titulo">Resumen</h2>
-      <div class="panel__lineas">${r.items.map(i => `<div class="fila"><span>${i.cantidad} × ${i.nombre}</span><span>${moneda(i.subtotal)}</span></div>`).join('')}</div>
+      <div class="panel__lineas">${r.items.map(i => `<div class="fila"><span>${i.cantidad} × ${i.nombre}</span><span>${i.subtotalAnterior ? `<s class="es-anterior">${moneda(i.subtotalAnterior)}</s> ` : ''}${moneda(i.subtotal)}</span></div>`).join('')}</div>
       ${r.eventos.map(ev => `<div class="pago-evento">
         <span class="pago-evento__insignia">EVENTO · RESERVA DE LUGAR</span>
         <span class="pago-evento__nombre">${ev.nombre}</span>
@@ -117,6 +117,7 @@
         <div class="fila pago-evento__linea pago-evento__linea--fuerte"><span>Seña a pagar (30%)</span><span>${moneda(ev.sena)}</span></div>
       </div>`).join('')}
       ${r.hayComida ? `<div class="fila pago-modo"><span>${escapar(resumenModo(e))}</span><a href="${pagina('carrito')}" class="pago-modo__enlace">Cambiar</a></div>
+      ${r.descuento ? `<div class="fila es-ahorro"><span>Ahorrás</span><span>−${moneda(r.descuento)}</span></div>` : ''}
       <div class="fila pago-envio"><span>Envío</span><span>${r.envio ? moneda(r.envio) : 'Sin costo'}</span></div>` : ''}
       <div class="panel__total"><span>Total a pagar</span><strong>${moneda(r.total)}</strong></div>
       <button type="submit" form="pago-form" class="boton boton--ancho boton--grande">Pagar ${moneda(r.total)}</button>

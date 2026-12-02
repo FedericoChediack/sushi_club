@@ -24,9 +24,21 @@
 }
 .carrito-item__cuerpo { display: flex; flex-direction: column; gap: 10px; }
 .carrito-item__nombre { font: 400 clamp(18px, 2vw, 26px)/1.05 var(--fuente-titulo); text-transform: uppercase; }
+.carrito-item__precio { display: flex; flex-direction: column; align-items: flex-end; gap: 2px; white-space: nowrap; }
+.carrito-item__anterior { font: 500 13px var(--fuente-texto); color: var(--rojo-claro); text-decoration: line-through; }
 .carrito-item__subtotal { font: 400 clamp(18px, 2.3vw, 30px)/1.05 var(--fuente-titulo); }
 .carrito-item__descripcion { font: 400 13px var(--fuente-texto); color: var(--apagado-2); }
 .carrito-item__acciones { display: flex; align-items: center; justify-content: space-between; gap: 14px; }
+.carrito-item__eliminar {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  color: var(--apagado-2);
+  transition: color .15s;
+}
+.carrito-item__eliminar:hover { color: var(--rojo-claro); }
+.carrito-item__eliminar svg { display: block; }
 
 .carrito-deshacer {
   display: flex;

@@ -44,6 +44,14 @@
     },
   });
 
-  // Primera visita: elegir sede y servicio.
-  if (!almacen.obtener().bienvenida) abrirModal('sede');
+  // Primera visita: abrir el modal de sede ante la primera interacción.
+  if (!almacen.obtener().bienvenida) {
+    const abrir = () => {
+      quitar();
+      abrirModal('sede');
+    };
+    const eventos = ['pointerdown', 'keydown', 'scroll', 'wheel', 'touchstart'];
+    const quitar = () => eventos.forEach(ev => window.removeEventListener(ev, abrir));
+    eventos.forEach(ev => window.addEventListener(ev, abrir, { once: true, passive: true }));
+  }
 })();
